@@ -461,34 +461,28 @@ body.motion-off *,body.motion-off *::before,body.motion-off *::after{animation:n
 @keyframes micPulse{50%{box-shadow:0 0 0 5px rgba(203,37,55,.12)}}
 @media(prefers-reduced-motion:reduce){.voice-input{animation:none!important}}
 
-/* Oman flag animated background · red / white / green */
-body{position:relative;background:linear-gradient(160deg,#ffffff 0%,#f4faf6 55%,#eef7f1 100%)}
-body::before,body::after{content:"";position:fixed;inset:-25vmax;z-index:0;pointer-events:none;will-change:transform}
-body::before{background:
- radial-gradient(38vmax 30vmax at 12% 18%,rgba(215,25,32,.20),transparent 65%),
- radial-gradient(42vmax 32vmax at 88% 78%,rgba(0,122,61,.22),transparent 65%),
- radial-gradient(30vmax 24vmax at 78% 12%,rgba(255,255,255,.9),transparent 70%);
- animation:omanAurora 22s ease-in-out infinite alternate}
-body::after{background:
- radial-gradient(34vmax 26vmax at 85% 30%,rgba(215,25,32,.12),transparent 65%),
- radial-gradient(36vmax 28vmax at 15% 85%,rgba(0,122,61,.14),transparent 65%),
- linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);
- background-size:100% 100%,100% 100%,220% 220%;
- animation:omanWaves 28s ease-in-out infinite alternate}
-header,main,footer,.privacy-banner,.designer-credit{position:relative;z-index:1}
-@keyframes omanAurora{from{transform:translate3d(-2.5%,-1.5%,0) scale(1)}to{transform:translate3d(2.5%,2%,0) scale(1.07)}}
-@keyframes omanWaves{from{transform:translate3d(2%,1%,0);background-position:0 0,0 0,0% 50%}to{transform:translate3d(-2%,-1.5%,0);background-position:0 0,0 0,100% 50%}}
-body.motion-off::before,body.motion-off::after{animation:none!important}
-@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
 
-/* Oman star dust · light glowing particles in flag colors */
-#oman-stardust{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-@media(prefers-reduced-motion:reduce){#oman-stardust{display:none}}
+/* Polished screen · soft edges, gentle shadows, subtle Oman accents */
+body{background:linear-gradient(160deg,#ffffff 0%,#f5faf7 55%,#edf5f0 100%)}
+header{border-bottom:none;border-radius:0 0 34px 34px;box-shadow:0 16px 38px rgba(5,62,44,.16)}
+header::after{box-shadow:0 0 0 40px rgba(255,255,255,.035),inset 0 -3px 0 rgba(215,25,32,.0)}
+.privacy-banner{margin:16px auto 0;max-width:700px;width:calc(100% - 32px);border:1px solid #ede3c9;border-radius:18px;box-shadow:0 8px 24px rgba(120,96,47,.07)}
+.welcome-card,.search-card,#result{border-radius:28px;box-shadow:0 18px 45px rgba(25,65,45,.09)}
+.welcome-card{border-right:none;position:relative;overflow:hidden}
+.welcome-card::before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,#007a3d 0 38%,#ffffff 38% 62%,#d71920 62% 100%)}
+.search-card{border-top:none;position:relative;overflow:hidden}
+.search-card::before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,#d71920 0 22%,#ffffff 22% 40%,#007a3d 40% 100%)}
+.input-wrapper input{border-radius:20px;box-shadow:inset 0 2px 8px rgba(25,65,45,.05)}
+.voice-input{border-radius:16px}
+.btn-search,.btn-download{border-radius:20px}
+.info-item{border-radius:20px}
+#publication-status{border-radius:16px}
+footer{border-radius:34px 34px 0 0;margin-top:8px}
+@media(max-width:480px){header{border-radius:0 0 26px 26px}.welcome-card,.search-card,#result{border-radius:24px}footer{border-radius:26px 26px 0 0}}
 </style>
 </head>
 
 <body>
-<canvas id="oman-stardust" aria-hidden="true"></canvas>
 
 <header>
   <span class="brand-kicker">مدرسة أبو القاسم الزهراوي • بوابة الشهادات</span>
@@ -582,7 +576,7 @@ body.motion-off::before,body.motion-off::after{animation:none!important}
 </main>
 
 <footer>
-  © مدرسة أبو القاسم الزهراوي للتعليم الأساسي (٥–٩) – جميع الحقوق محفوظة
+  © مدرسة أبو القاسم الزهراوي للتعليم الأساسي (٥–٩) – جميع الحقوق محفوظة <span style="opacity:.55;font-size:.72rem">· إصدار الصقل ١</span>
 </footer>
 
 <div class="designer-credit">
@@ -896,51 +890,5 @@ voiceBtn.addEventListener('click',()=>{
 </script>
 
 
-<script>
-(function(){
-  var canvas=document.getElementById('oman-stardust');
-  if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var ctx=canvas.getContext('2d');if(!ctx)return;
-  var colors=['#007a3d','#007a3d','#d71920','#d71920','#ffffff'];
-  var sprites=colors.map(function(c){
-    var cv=document.createElement('canvas');cv.width=cv.height=32;
-    var g=cv.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);
-    gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,c);gr.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=gr;g.fillRect(0,0,32,32);return cv;
-  });
-  var W=0,H=0,parts=[],raf=null;
-  function resize(){
-    var dpr=Math.min(window.devicePixelRatio||1,1.5);
-    W=window.innerWidth;H=window.innerHeight;
-    canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-    var n=Math.max(55,Math.min(110,Math.round(W*H/11000)));
-    parts=[];
-    for(var i=0;i<n;i++)parts.push({
-      x:Math.random()*W,y:Math.random()*H,r:2.2+Math.random()*4.6,
-      s:sprites[i%sprites.length],vy:-(.12+Math.random()*.35),
-      ph:Math.random()*6.283,sw:.2+Math.random()*.6,tw:.6+Math.random()*1.4
-    });
-  }
-  function frame(t){
-    raf=requestAnimationFrame(frame);
-    ctx.clearRect(0,0,W,H);
-    if(document.body.classList.contains('motion-off'))return;
-    for(var i=0;i<parts.length;i++){var p=parts[i];
-      p.y+=p.vy;p.x+=Math.sin(t*.0006*p.tw+p.ph)*p.sw*.35;
-      if(p.y<-12){p.y=H+12;p.x=Math.random()*W}
-      if(p.x<-12)p.x=W+12;else if(p.x>W+12)p.x=-12;
-      ctx.globalAlpha=.45+.5*(.5+.5*Math.sin(t*.0016*p.tw+p.ph));
-      ctx.drawImage(p.s,p.x-p.r*2,p.y-p.r*2,p.r*4,p.r*4);
-    }
-    ctx.globalAlpha=1;
-  }
-  resize();raf=requestAnimationFrame(frame);
-  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(resize,200)});
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=null}
-    else if(!raf)raf=requestAnimationFrame(frame);
-  });
-})();
-</script>
 </body>
 </html>
